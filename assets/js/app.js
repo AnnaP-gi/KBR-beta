@@ -37,8 +37,22 @@ KBR.app = (function () {
     [/^\/strona\/([\w-]+)$/, P.info, ['slug']]
   ];
 
+  /* Bieżący adres podstrony trzymamy w pamięci (cur), a pasek adresu aktualizujemy, gdy się da.
+     W podglądzie projektu strona działa w ramce z innym adresem bazowym: zwykły link „#/…”
+     prowadziłby poza prototyp, więc kliknięcia w takie linki obsługuje router (onLinkClick). */
+  let cur = /^#\//.test(location.hash) ? location.hash : '#/';
+  let rendered = null, synthetic = false;
+  const stack = [];
+  function setUrl(h, replace) {
+    try {
+      if (location.hash === h) return true;
+      if (replace) history.replaceState(null, '', h); else location.hash = h;
+      return location.hash === h;
+    } catch (e) { return false; }
+  }
+
   function parse() {
-    const raw = location.hash.replace(/^#/, '') || '/';
+    const raw = cur.replace(/^#/, '') || '/';
     const qi = raw.indexOf('?');
     const path = (qi === -1 ? raw : raw.slice(0, qi)) || '/';
     const search = qi === -1 ? '' : raw.slice(qi);
@@ -57,7 +71,8 @@ KBR.app = (function () {
     }
     let page;
     try { page = handler(route); } catch (e) { console.error(e); page = P.notFound(); }
-    if (page.redirect) { history.replaceState(null, '', page.redirect); return render(); }
+    if (page.redirect) { cur = page.redirect; setUrl(cur, true); return render(); }
+    rendered = cur;
 
     const act = document.activeElement;
     const keep = act && act !== document.body ? { id: act.id, href: act.getAttribute && act.getAttribute('href') } : null;
@@ -81,11 +96,41 @@ KBR.app = (function () {
     first = false;
   }
 
-  function navigate(hash) {
-    if (location.hash === hash) render(); else location.hash = hash;
+  function navigate(hash, opts) {
+    opts = opts || {};
+    if (!opts.back && hash !== cur) { stack.push(cur); if (stack.length > 50) stack.shift(); }
+    cur = hash;
+    /* Zwykły przypadek: zmiana adresu wywoła hashchange, a ten narysuje stronę (moduły poprzedniej strony – bramka, czytnik –
+       sprzątają po sobie przed narysowaniem nowej). */
+    if (!opts.replace && location.hash !== hash && setUrl(hash, false)) return;
+    if (opts.replace) setUrl(hash, true);
+    /* Adres się nie zmienił (podgląd w ramce, ta sama strona): najpierw sygnał dla modułów poprzedniej strony, potem rysowanie */
+    synthetic = true; try { window.dispatchEvent(new Event('hashchange')); } finally { synthetic = false; }
+    render();
+  }
+  /* Podmiana adresu bez nowej pozycji w historii (np. zakładki w bibliotece) */
+  function replace(hash) { cur = hash; rendered = hash; setUrl(hash, true); }
+  function back() { if (stack.length) navigate(stack.pop(), { back: true }); else navigate('#/'); }
+  function onHashChange() {
+    if (synthetic) return;
+    const h = location.hash || '#/';
+    if (h === rendered) return;
+    if (!/^#\//.test(h)) return;
+    cur = h; render();
+  }
+  /* Linki wewnętrzne „#/…” – nawigacja przez router, niezależnie od adresu bazowego ramki */
+  function onLinkClick(e) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    const href = a.getAttribute('href');
+    if (!/^#\//.test(href)) return;
+    e.preventDefault();
+    /* po obsłudze kliknięcia przez elementy (np. zapamiętanie miejsca powrotu, zamknięcie okna) */
+    setTimeout(function () { if (!e.__kbrCancel) navigate(href); }, 0);
   }
 
-  function currentHash() { return location.hash || '#/'; }
+  function currentHash() { return cur || '#/'; }
   function isAuthRoute(h) { return /^#\/(logowanie|rejestracja|reset-hasla)/.test(h); }
 
   /* ------------------------------------------------ Zapis w bibliotece */
@@ -154,8 +199,8 @@ KBR.app = (function () {
   function onClick(e) {
     const t = e.target.closest('[data-action]');
     const drawer = document.querySelector('.mobile-drawer.is-open');
-    if (drawer && !e.target.closest('.site-header')) { e.preventDefault(); const b = document.querySelector('[data-action="toggle-drawer"]'); drawer.classList.remove('is-open'); if (b) b.setAttribute('aria-expanded', 'false'); return; }
-    if (window.matchMedia('(max-width: 1023px)').matches && document.querySelector('[data-action="menu"][aria-expanded="true"]') && !e.target.closest('.menu') && !e.target.closest('[data-action="toggle-drawer"]')) { e.preventDefault(); closeMenus(); return; }
+    if (drawer && !e.target.closest('.site-header')) { e.preventDefault(); e.__kbrCancel = true; const b = document.querySelector('[data-action="toggle-drawer"]'); drawer.classList.remove('is-open'); if (b) b.setAttribute('aria-expanded', 'false'); return; }
+    if (window.matchMedia('(max-width: 1023px)').matches && document.querySelector('[data-action="menu"][aria-expanded="true"]') && !e.target.closest('.menu') && !e.target.closest('[data-action="toggle-drawer"]')) { e.preventDefault(); e.__kbrCancel = true; closeMenus(); return; }
     if (!t) { if (!e.target.closest('.menu__panel')) closeMenus(); return; }
     const a = t.dataset.action;
     switch (a) {
@@ -242,7 +287,9 @@ KBR.app = (function () {
     }
   }
 
+  let inited = false;
   function init() {
+    if (inited) return; inited = true;
     document.getElementById('site-footer').innerHTML = ui.footer();
     document.addEventListener('click', onClick);
     let hoverTimer = null;
@@ -268,14 +315,15 @@ KBR.app = (function () {
       const open = document.querySelector('[data-action="menu"][aria-expanded="true"]');
       if (open) { closeMenus(); open.focus(); }
     });
-    window.addEventListener('hashchange', render);
+    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('click', onLinkClick, true);
     KBR.bus.on('library:change', function () { ui.syncSaveButtons(); });
     KBR.bus.on('subscription:change', function () { if (!/^#\/(platnosc|zamowienie)/.test(currentHash())) render(); });
     KBR.demo.init();
     render();
   }
 
-  return { init: init, render: render, navigate: navigate };
+  return { init: init, render: render, navigate: navigate, replace: replace, back: back, hash: currentHash };
 })();
 
 document.addEventListener('DOMContentLoaded', KBR.app.init);
