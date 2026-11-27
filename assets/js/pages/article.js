@@ -115,10 +115,11 @@ KBR.pages.article = function (route) {
   let accessNote = '';
   if (access.kind === 'metered') {
     const left = Math.max(0, access.limit - access.used);
+    /* „2 bezpłatne artykuły”, „1 bezpłatny artykuł”, „5 bezpłatnych artykułów” */
+    const plArt = function (n) { const r = n % 10, r100 = n % 100; return n + ' ' + (n === 1 ? 'bezpłatny artykuł' : (r >= 2 && r <= 4 && (r100 < 12 || r100 > 14)) ? 'bezpłatne artykuły' : 'bezpłatnych artykułów'); };
     accessNote = '<aside class="meter-box" aria-labelledby="h-meter"><div class="meter-box__head"><h2 class="t-label" id="h-meter">Bezpłatne materiały</h2>' + ui.meterDots(access.used, access.limit, true) +
-      '<span class="meter-box__count">Wykorzystano ' + access.used + ' z ' + access.limit + '</span></div>' +
-      '<p class="meter-box__main">' + (left ? 'Bez logowania ' + (left === 1 ? 'został Ci jeszcze <strong>1 materiał</strong>.' : 'zostały Ci jeszcze <strong>' + ui.plMat(left) + '</strong>.') : '<strong>To ostatni materiał bez logowania.</strong>') + '</p>' +
-      '<p class="meter-box__text">Bez logowania masz ' + ui.plMat(access.limit) + '. Potem wystarczy bezpłatne konto, aby czytać dalej materiały bezpłatne.</p>' +
+      '<span class="visually-hidden">Wykorzystano ' + access.used + ' z ' + access.limit + '</span></div>' +
+      '<p class="meter-box__main">' + (left ? (left === 1 ? 'Został Ci <strong>' : 'Zostały Ci <strong>') + plArt(left) + '</strong>. ' : '<strong>To Twój ostatni bezpłatny artykuł.</strong> ') + 'Z kontem czytasz je bez limitu.</p>' +
       '<a class="t-link" href="#/rejestracja" data-action="auth-link">Załóż bezpłatne konto' + I('chevRight', 14, 'stroke-width="2.25"') + '</a></aside>';
   }
   if (access.kind === 'subscriber' && m.access === 'premium') accessNote = '<p class="unlock-note" style="margin-top:0;margin-bottom:16px">' + I('unlock', 16) + 'Materiał Premium – masz dostęp dzięki subskrypcji</p>';
@@ -300,14 +301,14 @@ KBR.pages.article = function (route) {
       }
       const gb = gate && gate.querySelector('[data-gate-back]');
       if (gb) gb.addEventListener('click', function () {
-        if (history.length > 1) history.back(); else KBR.app.navigate('#/');
+        KBR.app.back();
       });
       const gf = gate && gate.querySelector('[data-gate-form]');
       if (gf && KBR.rememberEmail) KBR.rememberEmail(gf, 'gate-email');
       if (gf) gf.addEventListener('submit', function (e) {
         e.preventDefault();
         const v = gf.querySelector('input').value.trim();
-        KBR.flow.setReturn(location.hash);
+        KBR.flow.setReturn(KBR.app.hash());
         KBR.app.navigate('#/logowanie' + (v ? '?email=' + encodeURIComponent(v) : ''));
       });
       const rail = root.querySelector('.share-rail'), body = root.querySelector('#article-body');

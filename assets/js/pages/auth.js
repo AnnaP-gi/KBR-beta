@@ -43,10 +43,10 @@
     }
     KBR.app.navigate(ret);
     setTimeout(function () { ui.toast(msg, { kind: 'success', timeout: 9000 }); }, 60);
-    /* Konto bez subskrypcji: propozycja subskrypcji w modalu (można pominąć). Nie w trakcie zakupu. */
+    /* Konto bez subskrypcji: propozycja subskrypcji w modalu (można pominąć). Nie w trakcie zakupu ani przy aktywnym bezpłatnym dostępie promocyjnym (strony promocji). */
     const sub = KBR.subscription.get();
     const hasSub = sub && sub.status === 'active';
-    if (!hasSub && !/^#\/(zamowienie|platnosc|subskrypcja)/.test(ret)) setTimeout(function () { offerSubscription(user, isNew, ret); }, 450);
+    if (!hasSub && !(KBR.promo && KBR.promo.hasAccess()) && !/^#\/(zamowienie|platnosc|subskrypcja)/.test(ret)) setTimeout(function () { offerSubscription(user, isNew, ret); }, 450);
   }
 
   function offerSubscription(user, isNew, ret) {
@@ -71,7 +71,7 @@
     e.preventDefault();
     const name = PROVIDERS.find(function (p) { return p[0] === b.dataset.gateSocial; })[1];
     F.busy(b, true, 'Łączenie z ' + name + '…');
-    KBR.flow.setReturn(location.hash || '#/');
+    KBR.flow.setReturn(KBR.app.hash());
     setTimeout(function () { KBR.auth.demoSignIn(KBR.config.demoAccount); afterAuth(KBR.auth.currentUser(), false); }, 500);
   });
   /* Zapamiętany e-mail między logowaniem, rejestracją i odzyskaniem hasła (sesja) */

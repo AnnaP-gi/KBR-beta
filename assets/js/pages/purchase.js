@@ -19,6 +19,12 @@
     return '<div class="context-box"><img src="' + ui.img(m.image) + '" alt=""><div><span class="t-label">' + label + '</span><strong>' + esc(m.title) + '</strong></div></div>';
   }
 
+  /* Nota cenowa: zdanie o dostawie wydania drukowanego tylko przy pakietach z drukiem */
+  function priceNote(p) {
+    const n = CFG.purchase.priceNote || '';
+    return p && p.print ? n : n.replace(/\s*Wydanie drukowane z bezpłatną dostawą na terenie Polski\./, '');
+  }
+
   function summaryAside(d, opts) {
     opts = opts || {};
     const p = KBR.subscription.plan(d.planId);
@@ -26,10 +32,10 @@
     return '<aside class="summary" aria-labelledby="h-summary"><h2 id="h-summary">Twoje zamówienie</h2><p class="plan-name">' + esc(p.name) + ' <span class="summary__months">12 miesięcy</span></p>' +
       '<p style="font-size:14px;line-height:21px;margin-top:6px">' + esc(p.description) + '</p>' +
       '<dl><dt>Okres dostępu</dt><dd>12 miesięcy</dd><dt>Płatność</dt><dd>Jednorazowa</dd><dt>Start dostępu</dt><dd>Po potwierdzeniu płatności</dd>' +
-      (p.print ? '<dt>Najbliższa wysyłka</dt><dd>' + esc(CFG.printShipping.next) + '</dd>' : '') +
+      (p.print ? '<dt>Najbliższa wysyłka<span class="infotip"><button type="button" class="infotip__btn" aria-label="Informacja o najbliższej wysyłce" aria-describedby="tip-ship">' + I('info', 16) + '</button><span class="infotip__bubble" role="tooltip" id="tip-ship">Jeśli złożysz i opłacisz zamówienie w podanym okresie wysyłki, otrzymasz jeszcze ten numer magazynu.</span></span></dt><dd>' + esc(CFG.printShipping.next) + '</dd>' : '') +
       '<dt>Cena netto</dt><dd>' + ui.money(t.net) + '</dd><dt>VAT ' + Math.round(t.rate * 100) + '%</dt><dd>' + ui.money(t.vat) + '</dd>' +
       '<dt class="total">Do zapłaty (brutto)</dt><dd class="total">' + ui.money(t.gross) + '</dd></dl>' +
-      '<p class="summary__note">' + I('info', 16) + '<span>' + esc(CFG.purchase.priceNote) + '</span></p>' +
+      '<p class="summary__note">' + I('info', 16) + '<span>' + esc(priceNote(p)) + '</span></p>' +
       (opts.change !== false ? '<a class="t-link" href="#/subskrypcja">Zmień pakiet</a>' : '') +
       sourceBox(d.sourceId, 'Po zakupie wrócisz do') + '</aside>';
   }
@@ -77,7 +83,7 @@
       '<article class="plan plan--team" aria-labelledby="h-team"><div class="plan--team__body"><h2 id="h-team">Prenumerata dla zespołu lub na prezent</h2>' +
         '<p class="desc">Rozwijaj kompetencje całego zespołu albo podaruj komuś roczną dawkę inspiracji.<br>Przygotujemy indywidualną ofertę dla firm, uczelni i organizacji.</p></div>' +
         '<div class="plan--team__cta">' +
-        '<p class="plan--team__mail">Kontakt: <a href="mailto:prenumerata@kozminski.edu.pl">prenumerata@kozminski.edu.pl</a></p></div></article>' +
+        '<p class="plan--team__mail">Kontakt: <a href="mailto:prenumerata@kbr.edu.pl">prenumerata@kbr.edu.pl</a></p></div></article>' +
       '<section id="compare" aria-labelledby="h-compare" style="margin-top:64px"><h2 class="t-section col-head" id="h-compare" tabindex="-1">Porównanie pakietów</h2>' +
         '<div class="table-wrap"><table class="table compare-table" style="min-width:560px"><thead><tr><th scope="col">Zakres</th>' + CFG.plans.map(function (p) { return '<th scope="col" style="text-align:center">' + esc(p.name) + '</th>'; }).join('') + '</tr></thead><tbody>' +
         CFG.featureList.map(function (t, i) {
@@ -153,7 +159,7 @@
           '<div class="of-product"><div><strong>' + esc(p.name) + ' – 12 miesięcy</strong><span>' + esc(p.description) + '</span></div><b>' + ui.money(ov.net) + ' netto</b></div>' +
           '<div style="display:flex;justify-content:space-between;gap:16px;padding:10px 0;font-size:15px;line-height:22px;color:#4F5369"><span>VAT ' + Math.round(ov.rate * 100) + '%</span><span>' + ui.money(ov.vat) + '</span></div>' +
           '<div class="of-total"><span>Razem brutto</span><strong>' + ui.money(ov.gross) + '</strong></div>' +
-          '<p class="of-note">' + esc(CFG.purchase.priceNote) + '</p></section>' +
+          '<p class="of-note">' + esc(priceNote(p)) + '</p></section>' +
         '<section class="form-section" aria-labelledby="h-terms"><h2 id="h-terms">Zgody</h2>' +
           consents.map(function (c) { return '<label class="check" for="c-' + c.id + '"><input type="checkbox" id="c-' + c.id + '"><span>' + (c.link ? esc(c.text).replace(/(Regulamin subskrypcji KBR|Polityką prywatności)/, '<a href="' + c.link + '" target="_blank">$1</a>') : esc(c.text)) + (c.required ? ' (wymagane)' : '') + '</span></label>'; }).join('') + '</section>' +
         '<section class="form-section" aria-labelledby="h-pay"><h2 id="h-pay">Płatność</h2>' +
@@ -214,7 +220,7 @@
   /* ---------------------------------------- Status zamówienia i płatności
      Adres powrotu z bramki płatności: CFG.payment.returnUrl (#/zamowienie/status?nr={orderId}) */
   KBR.pages.orderStatus = function (route) {
-    if (window.top !== window.self) { try { window.top.location.href = location.href; } catch (e) {} }
+    if (CFG.payment.initUrl && window.top !== window.self) { try { window.top.location.href = location.href; } catch (e) {} }
     const u = KBR.auth.currentUser();
     if (!u) { KBR.flow.setReturn('#' + route.path + '?nr=' + encodeURIComponent(route.query.nr || '')); return KBR.pages.redirect('#/logowanie'); }
     const o = route.query.nr && KBR.orders.get(route.query.nr);
@@ -326,3 +332,8 @@
     return { title: 'Dostęp akademicki – KBR', html: html };
   };
 })();
+
+
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.querySelectorAll('.infotip').forEach(function(t){t.classList.add('is-closed')})}});
+document.addEventListener('mouseover',function(e){var t=e.target.closest&&e.target.closest('.infotip');if(t)t.classList.remove('is-closed')});
+document.addEventListener('focusin',function(e){var t=e.target.closest&&e.target.closest('.infotip');if(t)t.classList.remove('is-closed')});

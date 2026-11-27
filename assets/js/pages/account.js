@@ -77,7 +77,7 @@
       function select(t, focus) {
         tabs.forEach(function (x) { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; root.querySelector('#' + x.getAttribute('aria-controls')).hidden = !on; });
         if (focus) t.focus();
-        history.replaceState(null, '', '#/konto/biblioteka' + (t.dataset.tab !== 'zapisane' ? '?zakladka=' + t.dataset.tab : ''));
+        KBR.app.replace('#/konto/biblioteka' + (t.dataset.tab !== 'zapisane' ? '?zakladka=' + t.dataset.tab : ''));
       }
       tabs.forEach(function (t, i) {
         t.addEventListener('click', function () { select(t); });
@@ -97,11 +97,16 @@
       '<p class="hint" style="margin-top:16px">' + esc(KBR.config.benefits.details) + '</p></section>';
   }
 
+  function shipWindow(iso) { const d = new Date(iso); return '1–7 ' + ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'][d.getMonth()] + ' ' + d.getFullYear(); }
+
+  /* 3–7 dzień miesiąca wysyłki (marzec, czerwiec, wrzesień, grudzień): lista adresów zamknięta, link „Zmień adres” ukryty; od 8. dnia wraca dla kolejnego numeru */
+  function addrLocked() { const n = new Date(); return [2, 5, 8, 11].indexOf(n.getMonth()) > -1 && n.getDate() >= 3 && n.getDate() <= 7; }
+
   function printPanel() {
     const sh = KBR.subscription.shipments(), addr = KBR.subscription.shippingAddress();
     return '<section class="panel" aria-labelledby="h-print"><h2 id="h-print">Drukowane wydanie magazynu</h2>' +
-      '<div class="ship-next">' + I('mail', 22) + '<div><span class="t-label">Najbliższa wysyłka</span><strong>' + (sh.next ? ui.dateLong(sh.next.date) + ' · ' + esc(sh.next.issue) : '–') + '</strong>' +
-      '<span class="t-meta" style="font-weight:400">' + (addr ? 'Na adres: ' + esc(addr.name) + ', ' + esc(addr.street) + ', ' + esc(addr.postal) + ' ' + esc(addr.city) : 'Brak adresu wysyłki') + ' · <a class="link" href="#/konto/dane">Zmień adres</a></span></div></div>' +
+      '<div class="ship-next">' + I('mail', 22) + '<div><span class="t-label">Najbliższa wysyłka</span><strong>' + (sh.next ? shipWindow(sh.next.date) + ' · ' + esc(sh.next.issue) : '–') + '</strong>' +
+      '<span class="t-meta" style="font-weight:400">' + (addr ? 'Na adres: ' + esc(addr.name) + ', ' + esc(addr.street) + ', ' + esc(addr.postal) + ' ' + esc(addr.city) : 'Brak adresu wysyłki') + (addrLocked() ? '' : ' · <a class="link" href="#/konto/dane">Zmień adres</a>') + '</span></div></div>' +
       '<h3 class="ship-hist__h">Historia wysyłek</h3>' +
       (sh.past.length
         ? '<div class="table-wrap"><table class="table"><thead><tr><th scope="col">Data wysyłki</th><th scope="col">Wydanie</th><th scope="col">Status</th></tr></thead><tbody>' +
@@ -228,7 +233,7 @@
       '<form class="panel" id="profile-form" novalidate><h2>Dane osobowe</h2><div class="two-col" style="margin-top:16px">' +
       '<div class="field"><label for="pf-first">Imię</label><input class="input" id="pf-first" value="' + esc(u.firstName) + '" autocomplete="given-name"></div>' +
       '<div class="field"><label for="pf-last">Nazwisko <span style="font-weight:400;color:var(--c-muted)">(opcjonalnie)</span></label><input class="input" id="pf-last" value="' + esc(u.lastName || '') + '" autocomplete="family-name"></div></div>' +
-      '<div class="field"><label for="pf-email">Adres e-mail (login)</label><input class="input" id="pf-email" value="' + esc(u.email) + '" readonly aria-describedby="pf-email-hint"><p class="hint" id="pf-email-hint">Aby zmienić adres e-mail, wyślij prośbę na adres <a class="link" href="mailto:prenumerata@kozminski.edu.pl?subject=Zmiana%20adresu%20e-mail%20w%20koncie%20KBR">prenumerata@kozminski.edu.pl</a>.<br>Skontaktujemy się z Tobą i zmienimy adres.</p></div>' +
+      '<div class="field"><label for="pf-email">Adres e-mail (login)</label><input class="input" id="pf-email" value="' + esc(u.email) + '" readonly aria-describedby="pf-email-hint"><p class="hint" id="pf-email-hint">Aby zmienić adres e-mail, wyślij prośbę na adres <a class="link" href="mailto:prenumerata@kbr.edu.pl?subject=Zmiana%20adresu%20e-mail%20w%20koncie%20KBR">prenumerata@kbr.edu.pl</a>.<br>Skontaktujemy się z Tobą i zmienimy adres.</p></div>' +
       '<div class="btn-row" style="margin-top:24px"><button class="btn btn--primary" type="submit">Zapisz zmiany</button><span role="status" class="t-meta" id="pf-status"></span></div></form>' +
       shipPanel() + invPanel() +
       '<section class="panel" aria-labelledby="h-login"><h2 id="h-login">Ustawienia logowania</h2><p style="margin-top:12px">Hasło możesz zmienić przez procedurę odzyskania dostępu.</p><div class="btn-row" style="margin-top:16px"><a class="btn btn--outline" href="#/reset-hasla">Zmień hasło</a></div></section>';
