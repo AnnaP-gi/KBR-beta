@@ -314,7 +314,8 @@ dialog.demo::backdrop { background: rgba(3,9,40,.35); }
 .meter-box__head { display: flex; align-items: center; gap: 12px; }
 .meter-box__head h2 { margin: 0; }
 .meter-box__count { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--c-navy); }
-.meter-box__main { margin: 4px 0 0; font-size: 16px; line-height: 24px; color: var(--c-navy); }
+.meter-box__head .meter-dots { margin-left: auto; }
+.meter-box__main { margin: 8px 0 0; font-size: 17px; line-height: 26px; color: var(--c-navy); }
 .meter-box__text { margin: 0; font-size: 14px; line-height: 21px; color: var(--c-text); text-wrap: pretty; }
 .meter-box .t-link { margin-top: 4px; justify-self: start; }
 

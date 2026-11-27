@@ -1,0 +1,103 @@
+/* Promocja KBR – style ładowane wyłącznie przez strony promocji. */
+
+/* Modal promocyjny – układ jak reklama w magazynie: cena i okładka po lewej, oferta po prawej */
+dialog.modal--promo { width: min(760px, calc(100% - 32px)); overflow: hidden; }
+.modal--promo .modal__body { display: grid; grid-template-columns: 260px 1fr; padding: 0; text-align: left; }
+.modal--promo .modal__close { z-index: 2; }
+.promo-modal__aside { position: relative; display: flex; flex-direction: column; justify-content: center; background: var(--c-navy); color: var(--c-white); padding: 36px 28px; min-height: 340px; }
+.promo-modal__price { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.promo-modal__zero { font-family: var(--f-serif); font-weight: 400; font-size: 72px; line-height: 64px; letter-spacing: -0.02em; color: var(--c-white); }
+.promo-modal__until { font-family: var(--f-sans); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--c-gold-light); padding-top: 10px; border-top: 1px solid rgba(255,255,255,.28); }
+.promo-modal__main { padding: 44px 40px 32px; display: flex; flex-direction: column; }
+.promo-modal__kicker { margin: 0; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--c-gold); }
+.modal--promo h2 { font-family: var(--f-serif); font-weight: 500; font-size: 34px; line-height: 40px; color: var(--c-title); margin: 12px 0 0; padding-right: 24px; }
+.modal--promo #promo-modal-desc { margin: 16px 0 0; font-size: 17px; line-height: 26px; color: var(--c-text); }
+.promo-modal__cta.btn { margin-top: 28px; width: 100%; justify-content: center; height: 52px; }
+.promo-modal__alt { margin: 16px 0 0; font-size: 15px; line-height: 22px; text-align: center; color: var(--c-text); }
+@media (max-width: 680px) {
+  .modal--promo .modal__body { grid-template-columns: 1fr; }
+  .promo-modal__aside { min-height: 0; padding: 24px 20px 20px; }
+  .promo-modal__zero { font-size: 56px; line-height: 52px; }
+  .promo-modal__price { max-width: 55%; }
+      .promo-modal__main { padding: 28px 20px 24px; }
+  .modal--promo h2 { font-size: 27px; line-height: 33px; padding-right: 0; }
+  .modal--promo .modal__close { color: var(--c-white); }
+}
+
+/* Informacja nad formularzem rejestracji */
+.promo-lead { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; padding: 14px 16px; background: var(--c-tint); border-left: 3px solid var(--c-blue); font-size: 16px; line-height: 24px; color: var(--c-ink); }
+.promo-lead svg { flex: none; color: var(--c-blue); margin-top: 2px; }
+
+/* Oferta pierwszego numeru na stronie magazynu */
+.promo-offer { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: center; margin: 64px 0 0; padding: 32px; background: var(--c-tint); border-top: 3px solid var(--c-gold); outline: none; }
+.promo-offer__head { display: flex; gap: 20px; align-items: flex-start; }
+.promo-offer__icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--c-white); color: var(--c-navy); }
+.promo-offer h2 { font-family: var(--f-serif); font-weight: 500; font-size: 28px; line-height: 36px; color: var(--c-title); }
+.promo-offer__head p { margin-top: 8px; font-size: 17px; line-height: 26px; color: var(--c-text); }
+.promo-offer__cta { justify-self: end; }
+.promo-offer--notify { align-items: start; }
+.promo-notify { display: grid; gap: 16px; }
+.promo-notify .field { margin: 0; }
+.promo-notify .input { background: var(--c-white); }
+.promo-notify__to, .promo-notify__info { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 22px; color: var(--c-text); }
+.promo-notify__to svg, .promo-notify__info svg { flex: none; margin-top: 2px; color: var(--c-navy); }
+.promo-notify__to { color: var(--c-ink); }
+.promo-notify .btn { justify-self: start; height: 48px; }
+.promo-notify__again { margin-top: 12px; font-size: 15px; }
+.promo-notify__again .link { background: none; border: 0; padding: 0; font: inherit; color: var(--c-blue); text-decoration: underline; cursor: pointer; }
+.promo-notify__again .link:hover { color: var(--c-hover); }
+@media (max-width: 900px) {
+  .promo-offer { grid-template-columns: 1fr; padding: 24px; gap: 24px; }
+  .promo-offer__cta { justify-self: start; }
+}
+
+/* Pierwszy numer: plany, zamówienie, status */
+.promo-ship { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 21px; color: var(--c-ink); font-weight: 600; }
+.promo-ship svg { flex: none; margin-top: 2px; color: var(--c-gold); }
+.promo-ship--summary { margin: 12px 0; padding: 12px 14px; background: var(--c-tint); font-weight: 400; }
+.promo-order-note { max-width: 560px; margin: 24px auto 0; text-align: left; }
+.promo-tag { display: inline-block; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--c-gold); font-weight: 600; }
+
+/* Narzędzia demo – sekcja promocji */
+.promo-demo { padding: 16px; background: var(--c-tint); border-left: 3px solid var(--c-gold); }
+.promo-demo h3 { margin-bottom: 6px; }
+.promo-demo h4 { margin: 16px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: var(--ls-label); color: var(--c-navy); }
+.promo-demo__empty { margin-top: 6px; font-size: 12px; line-height: 18px; color: var(--c-muted); }
+.promo-demo__table { font-size: 13px; }
+.promo-demo__table th, .promo-demo__table td { padding: 6px 8px; }
+
+/* Wariant bez płatności: karta planu zamiast zakupu – jeden blok w wierszu przycisku */
+.plan__notify { margin-top: 24px; display: grid; gap: 10px; }
+.plan .plan__notify p { margin: 0; font-size: 14px; line-height: 20px; color: var(--c-text); }
+.plan .plan__notify .btn { margin-top: 0; width: 100%; justify-content: center; }
+@media (min-width: 1024px) { .plan > .plan__notify { grid-row: 5; align-self: start; } }
+
+/* Sekcja oferty na stronie numeru: jasna biała karta, odcina się od tła archiwum */
+.promo-offer { background: var(--c-white); border: 1px solid var(--c-border-strong); border-top: 3px solid var(--c-gold); }
+.promo-notify--guest { display: grid; gap: 12px; justify-items: start; }
+.promo-notify__login { margin: 0; font-size: 15px; line-height: 22px; color: var(--c-text); }
+.promo-plans-info { max-width: 760px; margin: 24px auto 0; text-align: left; }
+.promo-offer .promo-offer__icon { background: var(--c-tint); }
+.promo-offer .promo-notify__to { display: block; margin: 0; }
+
+/* Okno zapisu na powiadomienie (wariant bez płatności, strona subskrypcji) */
+.modal--notify h2 { font-family: var(--f-serif); font-weight: 500; font-size: 28px; line-height: 34px; color: var(--c-title); margin-top: 8px; }
+.modal--notify .promo-notify { margin-top: 20px; gap: 16px; }
+.modal--notify .promo-notify__to { display: block; margin: 0; }
+.modal--notify .promo-notify__info { margin: 0; font-size: 14px; line-height: 21px; }
+.modal--notify .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+.modal--notify [data-notify-body] > .btn-row { margin-top: 20px; }
+.plan .plan__notify p { display: flex; gap: 6px; align-items: center; }
+.plan .plan__notify p svg { flex: none; color: var(--c-gold); }
+.modal--notify .btn { height: 48px; }
+.modal--notify .promo-notify__print { margin: 0; }
+.modal--notify .promo-notify__actions { justify-content: space-between; }
+
+/* Plakietka „Cyfrowa” przy imieniu: na wąskim desktopie (1024–1199 px) ukrywamy imię (zostaje dla czytników ekranu),
+   żeby plakietka i „Subskrybuj” nie nachodziły na logo. Poniżej 1024 px plakietka jest ukryta jak u subskrybentów. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .masthead__actions .hdr-link--user:has(.hdr-premium) > span:not(.chev):not(.hdr-premium) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* Start dostępu w kartach planów (wariant z płatnością) */
+.price-opt--start { margin-top: 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--c-ink); }
